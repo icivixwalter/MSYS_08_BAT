@@ -1,0 +1,25 @@
+﻿CONFRONTO HASH - generato 06/12/2026 22:49:09 - PC locale: HPGIACOMO
+ATTENZIONE: nessun file git_HASH_PUSH di un altro PC in MSYS_HASH
+MSys_AA_PROJECT_E_MASTER_PLAN  locale=f9bc555  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSYS_ATTIVA_GEST               locale=b0d358d  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_DEF_MSYS_PROJECT          locale=6a65bfd  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_DF00                      locale=cffeef6  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_DF01                      locale=751b4d0  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_DF02                      locale=93e470e  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_DF03                      locale=3a5d868  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_DF04                      locale=3d65744  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_DF05                      locale=2d5dea8  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_DF06                      locale=2ddd114  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_DF10                      locale=fb6ab37  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_DF11                      locale=c750b06  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_DF12                      locale=db3ffab  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_DF13                      locale=b57061f  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_DF14                      locale=3f71381  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_TB01_PROGETTI             locale=c3b7053  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_TB06_MENU                 locale=4cfe517  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+Msys_TB12_FILES                locale=bfa9e44  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+Msys_TB30_UTIL                 locale=e8400a3  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_TB99_LINK                 locale=7a66aa7  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+MSys_TREEVIEW                  locale=6f484c4  altro_PC=-  NESSUN DATO DALL'ALTRO PC
+
+RIEPILOGO: uguali=0  diversi=0  senza_dati=21
