@@ -1,0 +1,10 @@
+﻿# log e archivi: restano in locale, mai su GitHub (regola R7)
+LOG_*.txt
+LOGS/
+*.log
+*.7z
+*.zip
+*.mdb
+*.ldb
+*.laccdb
+BACKUP_*/
