@@ -28,6 +28,10 @@ if errorlevel 1 set "PY=python"
 set "FILECMD=%ROOT%MSYS_COMANDI.txt"
 set "MSGF=%TEMP%\msys_nav_esito.txt"
 if exist "%MSGF%" del "%MSGF%"
+rem registro dei lavori: nel livello 20 (20_LOG), in aggiunta, mai sovrascritto (CLAUDE.md, sezione 4)
+set "LOGDIR=%ROOT%20_LOG"
+set "LOGNAV=%LOGDIR%\NAVIGATORE_LOG.txt"
+call :LOGNAV "AVVIO" "navigatore N02 di servizio"
 
 rem ============================ MENU PRINCIPALE ============================
 :menu
@@ -46,6 +50,15 @@ echo ************************************************************
 if defined LISTA_ON call :mostra_lista
 set "SCELTA="
 set /p "SCELTA=Scelta: "
+rem la voce scelta va nel registro solo se e' una lettera del menu (testo fisso, niente input libero)
+if /I "%SCELTA%"=="M" call :LOGVOCE "M" "MASTER PLAN"
+if /I "%SCELTA%"=="G" call :LOGVOCE "G" "GIT COLLETTIVO"
+if /I "%SCELTA%"=="S" call :LOGVOCE "S" "SALVATAGGI"
+if /I "%SCELTA%"=="R" call :LOGVOCE "R" "PROFILI WT"
+if /I "%SCELTA%"=="I" call :LOGVOCE "I" "ISTRUZIONI"
+if /I "%SCELTA%"=="C" call :LOGVOCE "C" "COMANDI DA FILE"
+if /I "%SCELTA%"=="L" call :LOGVOCE "L" "ELENCO COMANDI"
+if /I "%SCELTA%"=="Z" call :LOGVOCE "Z" "RICOSTRUZIONE DA ZERO"
 if /I "%SCELTA%"=="M" goto m_menu
 if /I "%SCELTA%"=="G" goto g_menu
 if /I "%SCELTA%"=="S" goto s_menu
@@ -88,7 +101,9 @@ if /I not "%CONF%"=="SI" ( echo Annullato, nulla e' stato toccato. & pause & got
 :c_esegui
 rem l'esito va nel file di messaggi: compare in alto alla schermata, sotto l'intestazione
 echo ESEGUITO ID %SCELTA%> "%MSGF%"
+call :LOGNAV "COMANDO" "ID %SCELTA% - %CMDSEL%"
 call %CMDSEL% >> "%MSGF%" 2>&1
+call :LOGNAV "FINE" "ID %SCELTA% terminato"
 goto c_menu
 
 :c_scegli
@@ -545,7 +560,7 @@ goto ist_fine
 echo 10  SALVATAGGI DI TUTTI I PROGETTI
 echo Richiede Access CHIUSO e la parola SI. Crea un archivio con data per ogni
 echo microprogetto in 06_SALVATAGGI. Non cancella mai un archivio esistente.
-echo Log: 06_SALVATAGGI\SALVATAGGI_LOG.txt. Non va su GitHub.
+echo Log: 20_LOG\SALVATAGGI_LOG.txt. Non va su GitHub.
 goto ist_fine
 :ist11
 echo 11  SALVATAGGI DI UN SOLO PROGETTO
@@ -570,8 +585,20 @@ goto i_menu
 
 rem ============================ FINE ======================================
 :fine
+call :LOGNAV "USCITA" "navigatore N02 chiuso"
 endlocal
 exit /b 0
+
+rem ---- sottoprogramma: una riga nel registro del livello 20 (20_LOG), testo fisso o da comando del file ----
+:LOGNAV
+if not exist "%LOGDIR%\" mkdir "%LOGDIR%"
+>>"%LOGNAV%" echo %DATE% %TIME:~0,8% - N02 - %~1 - %~2
+goto :eof
+
+rem ---- sottoprogramma: voce del menu principale nel registro (lettera e nome fissi) ----
+:LOGVOCE
+call :LOGNAV "VOCE" "%~1 %~2"
+goto :eof
 
 rem ---- sottoprogramma: esce con errorlevel 1 se MSACCESS e' aperto ----
 :controlla_access
