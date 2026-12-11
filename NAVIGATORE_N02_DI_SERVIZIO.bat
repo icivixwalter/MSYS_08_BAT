@@ -10,7 +10,7 @@ rem  M MASTER PLAN   A apri  R rigenera generale+menu  M microprogetti  C collau
 rem  G GIT COLLETT.  T stato  P pull  C commit  U push  F manifesti hash
 rem  S SALVATAGGI    T tutti i progetti  U un solo progetto
 rem  R PROFILI WT    A aggiorna profili  O apri profilo ACCESS MSYS
-rem  Z RICOSTRUZIONE DA ZERO  aiuto e doppia conferma SI
+rem  Z COPIA DA GITHUB accanto a MSYS (cartella nuova, conferma SI)
 rem  I ISTRUZIONI    numeri 1-13 con la spiegazione di ogni attivita'
 rem ==========================================================================
 setlocal
@@ -44,7 +44,7 @@ echo   R  PROFILI WINDOWS TERMINAL
 echo   I  ISTRUZIONI D'USO
 echo   C  COMANDI DA FILE  (MSYS_COMANDI.txt)
 echo   L  ELENCO COMANDI IMPORTATI  (mostra o nascondi)
-echo   Z  RICOSTRUZIONE DA ZERO DA GITHUB  (aiuto e doppia conferma)
+echo   Z  COPIA DA GITHUB accanto a MSYS  (conferma SI, non tocca MSYS)
 echo   0  ESCI
 echo ************************************************************
 if defined LISTA_ON call :mostra_lista
@@ -58,7 +58,7 @@ if /I "%SCELTA%"=="R" call :LOGVOCE "R" "PROFILI WT"
 if /I "%SCELTA%"=="I" call :LOGVOCE "I" "ISTRUZIONI"
 if /I "%SCELTA%"=="C" call :LOGVOCE "C" "COMANDI DA FILE"
 if /I "%SCELTA%"=="L" call :LOGVOCE "L" "ELENCO COMANDI"
-if /I "%SCELTA%"=="Z" call :LOGVOCE "Z" "RICOSTRUZIONE DA ZERO"
+if /I "%SCELTA%"=="Z" call :LOGVOCE "Z" "COPIA DA GITHUB"
 if /I "%SCELTA%"=="M" goto m_menu
 if /I "%SCELTA%"=="G" goto g_menu
 if /I "%SCELTA%"=="S" goto s_menu
@@ -334,132 +334,26 @@ wt -p "ACCESS MSYS"
 goto r_menu
 
 :z_ricostruisci
-rem La MSYS si ricostruisce SEMPRE in C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS.
-rem Il navigatore puo' stare in PROGETTI_MDB o in una cartella di prova (tmp), ma NON dentro MSYS.
-set "NAVDIR=%ROOT%"
-if "%NAVDIR:~-1%"=="\" set "NAVDIR=%NAVDIR:~0,-1%"
-set "TGT=C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS"
-echo %NAVDIR%\| findstr /I /C:"\ACCESS\PROGETTI_MDB\MSYS\\" >nul && goto z_blocca_dentro
-if not exist "%TGT%\" goto z_blocca_manca
-set "NONVUOTA="
-for /f "delims=" %%F in ('dir /b /a "%TGT%" 2^>nul') do set "NONVUOTA=1"
-if defined NONVUOTA goto z_blocca_piena
+rem Z = copia integrale da GitHub in una cartella NUOVA accanto a MSYS (comando 04, COPIA_DA_GITHUB.ps1).
+rem Non tocca la MSYS in uso e non cancella nulla: puo' essere lanciata anche da dentro MSYS (CLAUDE.md, sezione 4).
 cls
 echo ************************************************************
-echo ***   Z  RICOSTRUZIONE DA ZERO DA GITHUB  (aiuto)
+echo ***   Z  COPIA DA GITHUB  (cartella nuova accanto a MSYS)
 echo ************************************************************
-echo PRIMA DI CONFERMARE, a mano:
-echo  1. la MSYS originale (C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS) deve essere rinominata in MSYS2;
-echo  2. deve esistere una cartella MSYS VUOTA, creata da te nella stessa PROGETTI_MDB;
-echo  3. il navigatore puo' stare in PROGETTI_MDB oppure in una cartella di prova (per esempio tmp),
-echo     ma NON dentro MSYS.
-echo Se una di queste cose manca, Z si blocca e non tocca nulla.
-echo.
-echo Cartella da ricostruire: %TGT%
-echo Navigatore:              %NAVDIR%
-echo.
-echo COSA FA, PASSO PER PASSO:
-echo  1. controlla che Access sia chiuso;
-echo  2. clona da GitHub il repository MSYS_RADICE dentro la MSYS vuota
-echo     (navigatore e file liberi);
-echo  3. clona da GitHub MSys_DEF_MSYS_PROJECT (script e master plan);
-echo  4. clona da GitHub tutti gli altri repository e crea i livelli di cartelle;
-echo  5. se tutto va bene: la nuova MSYS e' pronta;
-echo     se qualcosa fallisce: la cartella nuova diventa MSYS_FALLITA_data-ora
-echo     e tu rinomini MSYS2 di nuovo in MSYS (cioe' la situazione di prima).
-echo.
-echo NON TORNA DA GITHUB: database .mdb, archivi 06_SALVATAGGI, log.
-echo Restano in MSYS2: li copi tu nella nuova MSYS.
-echo.
-echo CESTINO: MSYS2 NON viene cancellata in automatico. Quando sei sicuro
-echo (dopo il collaudo M poi C e i salvataggi) la mandi tu nel cestino a mano.
+echo COSA FA: crea MSYS_COPIA_data-ora accanto a MSYS e ci clona da GitHub
+echo la radice MSYS_RADICE, il master plan e tutti i repository della mappa.
+echo La MSYS in uso NON viene toccata. Nulla viene cancellato o sovrascritto.
+echo NON torna da GitHub: database .mdb, 06_SALVATAGGI e 20_LOG (copiali a mano).
+echo Lo scambio con la MSYS in uso si fa dopo, a mano, con le condizioni di CLAUDE.md, sezione 4.
+echo Log: 20_LOG\COPIA_DA_GITHUB_LOG.txt
 echo ************************************************************
 set "CONF="
-set /p "CONF=Per continuare digita SI (altro = annulla): "
+set /p "CONF=Per creare la copia digita SI (altro = annulla): "
 if /I not "%CONF%"=="SI" ( echo Annullato, nulla e' stato toccato. & pause & goto menu )
+call :LOGNAV "COMANDO" "Z - copia da GitHub (COPIA_DA_GITHUB.ps1)"
+%PS% "%STR%\COPIA_DA_GITHUB.ps1"
+call :LOGNAV "FINE" "Z terminato"
 echo.
-echo ULTIMA CONFERMA: la cartella %TGT% verra' riempita con il contenuto di GitHub.
-set "CONF="
-set /p "CONF=Digita di nuovo SI per procedere (altro = annulla): "
-if /I not "%CONF%"=="SI" ( echo Annullato, nulla e' stato toccato. & pause & goto menu )
-call :controlla_access
-if errorlevel 1 ( pause & goto menu )
-goto z_esegui
-
-:z_blocca_dentro
-cls
-echo ************************************************************
-echo ***   Z  BLOCCATA: il navigatore e' dentro la cartella MSYS
-echo ************************************************************
-echo Sposta MSYS_GESTIONE_ATTIVITA.bat fuori da MSYS, per esempio in
-echo PROGETTI_MDB oppure in una cartella di prova (tmp), e lancia Z da li'.
-echo Navigatore: %NAVDIR%
-echo ************************************************************
-pause
-goto menu
-
-:z_blocca_manca
-cls
-echo ************************************************************
-echo ***   Z  BLOCCATA: manca la cartella MSYS vuota
-echo ************************************************************
-echo Prima fai a mano:
-echo  1. rinomina la MSYS originale in MSYS2 (in C:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB);
-echo  2. crea una cartella nuova e vuota chiamata MSYS nella stessa cartella;
-echo  3. torna qui e lancia Z dal navigatore (fuori da MSYS).
-echo Nulla e' stato toccato.
-echo ************************************************************
-pause
-goto menu
-
-:z_blocca_piena
-cls
-echo ************************************************************
-echo ***   Z  BLOCCATA: la cartella MSYS non e' vuota
-echo ************************************************************
-echo %TGT%
-echo contiene gia' dei file. Z non cancella e non sovrascrive nulla.
-echo Per procedere: rinomina MSYS in MSYS2 (se non l'hai gia' fatto)
-echo e crea una nuova cartella MSYS vuota, poi lancia Z di nuovo.
-echo Nulla e' stato toccato.
-echo ************************************************************
-pause
-goto menu
-
-:z_esegui
-set "STAMP="
-for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy_MM_dd_HHmmss"') do set "STAMP=%%i"
-set "OLDNAME="
-set "FALLITO=0"
-echo Clono MSYS_RADICE da GitHub ...
-git clone -q https://github.com/icivixwalter/MSYS_RADICE.git "%TGT%"
-if errorlevel 1 set "FALLITO=1"
-set "TDEF=%TGT%\00_PROGETTO_MASTER_PLAN\MSys_DEF_MSYS_PROJECT"
-if "%FALLITO%"=="0" if not exist "%TDEF%\.git" git clone -q https://github.com/icivixwalter/MSys_DEF_MSYS_PROJECT.git "%TDEF%"
-if "%FALLITO%"=="0" if not exist "%TDEF%\.git" set "FALLITO=1"
-if "%FALLITO%"=="0" echo Ricostruisco livelli e repository da GitHub ...
-if "%FALLITO%"=="0" powershell -NoProfile -ExecutionPolicy Bypass -File "%TDEF%\STRUMENTI\RICOSTRUISCI_LIVELLI.ps1"
-if errorlevel 1 set "FALLITO=1"
-set "HAVE_NEW="
-if exist "%TGT%\" set "HAVE_NEW=1"
-if "%FALLITO%"=="1" (
-  echo.
-  echo RICOSTRUZIONE NON RIUSCITA: la nuova cartella diventa MSYS_FALLITA_%STAMP%.
-  set "ZTGT=%TGT%"
-  powershell -NoProfile -Command "if (Test-Path $env:ZTGT) { Rename-Item -LiteralPath $env:ZTGT -NewName ('MSYS_FALLITA_'+$env:STAMP) }"
-  echo Per tornare com'era rinomina MSYS2 di nuovo in MSYS (a mano).
-  if defined HAVE_NEW echo MSYS_FALLITA_%STAMP% puoi cancellarla a mano.
-  echo Dai messaggi sopra capisci dove si e' fermato.
-  pause
-  goto menu
-)
-echo.
-echo MSYS NUOVA RICOSTRUITA DA GITHUB.
-echo La cartella precedente e' in MSYS2 : e' il recupero.
-echo Passi successivi:
-echo  1. copia nella nuova MSYS i database .mdb e gli archivi 06_SALVATAGGI;
-echo  2. fai il collaudo: M poi C;
-echo  3. quando sei sicuro, manda MSYS2 nel cestino A MANO.
 pause
 goto menu
 
